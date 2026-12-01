@@ -13,7 +13,8 @@ evidence:
 
 monitoring:
 	mkdir -p outputs/monitoring/metrics
-	docker compose -f compose.monitoring.yaml up -d
+	docker volume create "$${DROPOUT_WORKER_METRICS_VOLUME:-profassist_dropout_metrics}"
+	docker compose -f compose.monitoring.yaml --profile profassist up -d
 
 # Resolve only the isolated plagiarism target; never rewrite the dropout lock.
 plagiarism-runtime-lock:

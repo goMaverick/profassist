@@ -52,6 +52,7 @@ def verify(evidence: Path) -> None:
         "DROPOUT_GRAFANA_PORT": str(grafana_port),
         "DROPOUT_GRAFANA_PASSWORD": password,
     }
+    env.pop("COMPOSE_PROFILES", None)
     compose = [
         "docker", "compose", "--file", str(ROOT / "compose.monitoring.yaml"),
         "--project-name", f"dropout-monitoring-test-{uuid.uuid4().hex[:8]}",

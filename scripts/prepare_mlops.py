@@ -12,7 +12,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,19 +95,23 @@ def snapshot_fixture() -> dict:
 
 def smoke_worker(image: str, target: Path) -> None:
     token = uuid.uuid4().hex
-    container = run(
-        "docker", "run", "--rm", "-d", "--platform", PLATFORM, "--publish", "127.0.0.1::8081",
-        "--env", "PROFASSIST_WORKER_TOKEN",
-        "--mount", f"type=bind,source={target},target={MODEL_DIR},readonly", image,
-        capture=True, env={**os.environ, "PROFASSIST_WORKER_TOKEN": token},
-    ).strip()
+    volume = f"profassist-smoke-metrics-{uuid.uuid4().hex[:12]}"
+    container = None
+    run("docker", "volume", "create", volume)
     try:
+        container = run(
+            "docker", "run", "--rm", "-d", "--platform", PLATFORM, "--publish", "127.0.0.1::8081",
+            "--env", "PROFASSIST_WORKER_TOKEN",
+            "--mount", f"type=bind,source={target},target={MODEL_DIR},readonly",
+            "--mount", f"type=volume,source={volume},target=/var/lib/profassist-monitoring",
+            image, capture=True, env={**os.environ, "PROFASSIST_WORKER_TOKEN": token},
+        ).strip()
         address = run("docker", "port", container, "8081/tcp", capture=True).strip()
         for _ in range(40):
             try:
                 with urlopen(f"http://{address}/health", timeout=2):
                     break
-            except URLError:
+            except OSError:
                 time.sleep(0.5)
         else:
             raise RuntimeError("private worker did not become healthy")
@@ -123,24 +127,54 @@ def smoke_worker(image: str, target: Path) -> None:
             or snapshot["review_count"] != 24 or not re.fullmatch(r"[a-f0-9]{64}", snapshot["manifest_sha256"])
         ):
             raise RuntimeError("worker did not produce the expected reviewed dataset snapshot")
-        print(json.dumps({"worker_smoke": "passed", "manifest_sha256": snapshot["manifest_sha256"], "review_count": 24}))
+        # Exercise the aggregate failure path without a live student export or registry.
+        invalid = {
+            "schema_version": 1, "operation": "dropout-score",
+            "context": {"job_id": str(uuid.uuid4()), "scope": {"tenant_id": "fictional"}},
+            "payload": {},
+        }
+        request = Request(
+            f"http://{address}/jobs/dropout-score", data=json.dumps(invalid).encode(),
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        )
+        try:
+            with urlopen(request, timeout=30):
+                raise RuntimeError("an invalid dropout input unexpectedly succeeded")
+        except HTTPError as exc:
+            with exc:
+                if exc.code != 502 or json.load(exc).get("error") != "worker_failed":
+                    raise
+        metrics = run(
+            "docker", "exec", container, "cat",
+            "/var/lib/profassist-monitoring/profassist-dropout-score.prom", capture=True,
+        )
+        if 'dropout_batch_failed{monitor="profassist-dropout-score"} 1' not in metrics.splitlines():
+            raise RuntimeError("the worker did not publish its failed batch metric")
+        print(json.dumps({
+            "worker_smoke": "passed", "manifest_sha256": snapshot["manifest_sha256"],
+            "review_count": 24, "failure_metric": "verified",
+        }))
     finally:
-        subprocess.run(["docker", "stop", container], cwd=ROOT, capture_output=True, check=False)
+        if container:
+            subprocess.run(["docker", "stop", container], cwd=ROOT, capture_output=True, check=False)
+        subprocess.run(["docker", "volume", "rm", volume], cwd=ROOT, capture_output=True, check=False)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true", help="Exercise the real private worker over loopback HTTP")
     args = parser.parse_args()
-    services = json.loads(run(*COMPOSE, "config", "--format", "json", capture=True))["services"]
-    base = services["profassist-worker-base"]
-    worker = services["profassist-worker"]
+    compose_config = json.loads(run(*COMPOSE, "config", "--format", "json", capture=True))
+    base = compose_config["services"]["profassist-worker-base"]
+    worker = compose_config["services"]["profassist-worker"]
     model_dir = Path(next(volume["source"] for volume in worker["volumes"] if volume["target"] == MODEL_DIR))
     run(*COMPOSE, "build", "profassist-worker-base")
     stage_encoder(base["image"], model_dir)
     run(*COMPOSE, "build", "profassist-worker")
     if args.smoke:
         smoke_worker(worker["image"], model_dir)
+    else:
+        run("docker", "volume", "create", compose_config["volumes"]["profassist_batch_metrics"]["name"])
 
 
 if __name__ == "__main__":

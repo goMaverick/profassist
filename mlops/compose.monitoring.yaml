@@ -5,6 +5,13 @@ services:
     volumes:
       - ${DROPOUT_METRICS_DIR:-./outputs/monitoring/metrics}:/metrics:ro
 
+  worker-metrics:
+    profiles: [profassist]
+    image: prom/node-exporter:v1.9.1
+    command: [--collector.disable-defaults, --collector.textfile, --collector.textfile.directory=/metrics]
+    volumes:
+      - profassist-batch-metrics:/metrics:ro
+
   prometheus:
     image: prom/prometheus:v3.5.0
     command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus]
@@ -40,3 +47,6 @@ volumes:
   prometheus-data:
   alertmanager-data:
   grafana-data:
+  profassist-batch-metrics:
+    external: true
+    name: ${DROPOUT_WORKER_METRICS_VOLUME:-profassist_dropout_metrics}

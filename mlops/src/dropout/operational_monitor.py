@@ -10,51 +10,31 @@ import re
 import tempfile
 from pathlib import Path
 
-from .monitor import monitor_file
 
-
-def run_batch(
-    input_path: Path,
-    *,
-    model_version: str,
-    tracking_uri: str,
-    config_path: Path,
-    report_path: Path,
-    metrics_dir: Path,
-    monitor_name: str,
-    latency_limit: float = 1.0,
-    outcomes_path: Path | None = None,
-) -> dict:
+def _validate_target(metrics_dir: Path, monitor_name: str, latency_limit: float) -> Path:
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,60}", monitor_name):
         raise ValueError("monitor name must contain only letters, digits, underscores or hyphens")
     if not math.isfinite(latency_limit) or latency_limit < 0:
         raise ValueError("latency limit must be finite and nonnegative")
-    metrics_path = metrics_dir / f"{monitor_name}.prom"
-    sources = {input_path.resolve(), config_path.resolve()}
-    if outcomes_path is not None:
-        sources.add(outcomes_path.resolve())
-    if report_path.resolve() in sources or metrics_path.resolve() in sources | {report_path.resolve()}:
-        raise ValueError("monitor outputs must have their own paths")
+    return metrics_dir / f"{monitor_name}.prom"
 
-    try:
-        report = monitor_file(
-            input_path, model_version, tracking_uri=tracking_uri, config_path=config_path,
-            report_path=report_path, outcomes_path=outcomes_path,
-        )
-    except Exception as exc:
-        # Keep input values and exception messages out of the scraped metrics.
-        summary = {"status": "failed", "error_type": type(exc).__name__}
+
+def publish_batch_metrics(
+    metrics_dir: Path, monitor_name: str, report: dict | None, *, latency_limit: float,
+) -> None:
+    metrics_path = _validate_target(metrics_dir, monitor_name, latency_limit)
+    if report is None:
         metrics = {"batch_failed": 1}
     else:
-        summary = {"status": "completed", "model_version": model_version, "batch_id": report["batch_id"]}
         metrics = {
             "batch_failed": 0,
             "scoring_seconds": report["scoring_seconds"],
             "scoring_limit_seconds": latency_limit,
         }
-        if report["drift_alert"] is not None:
-            metrics["feature_drift"] = int(report["drift_alert"])
-        outcomes = report["outcomes"]
+        drift_alert = report.get("drift_alert")
+        if drift_alert is not None:
+            metrics["feature_drift"] = int(drift_alert)
+        outcomes = report.get("outcomes", {})
         if outcomes.get("positive_support", 0) >= 30:
             metrics["recall"] = outcomes["recall"]
 
@@ -70,6 +50,42 @@ def run_batch(
             temporary.replace(metrics_path)
         finally:
             temporary.unlink(missing_ok=True)
+
+
+def run_batch(
+    input_path: Path,
+    *,
+    model_version: str,
+    tracking_uri: str,
+    config_path: Path,
+    report_path: Path,
+    metrics_dir: Path,
+    monitor_name: str,
+    latency_limit: float = 1.0,
+    outcomes_path: Path | None = None,
+) -> dict:
+    metrics_path = _validate_target(metrics_dir, monitor_name, latency_limit)
+    sources = {input_path.resolve(), config_path.resolve()}
+    if outcomes_path is not None:
+        sources.add(outcomes_path.resolve())
+    if report_path.resolve() in sources or metrics_path.resolve() in sources | {report_path.resolve()}:
+        raise ValueError("monitor outputs must have their own paths")
+
+    from .monitor import monitor_file
+
+    try:
+        report = monitor_file(
+            input_path, model_version, tracking_uri=tracking_uri, config_path=config_path,
+            report_path=report_path, outcomes_path=outcomes_path,
+        )
+    except Exception as exc:
+        # Keep input values and exception messages out of the scraped metrics.
+        summary = {"status": "failed", "error_type": type(exc).__name__}
+        report = None
+    else:
+        summary = {"status": "completed", "model_version": model_version, "batch_id": report["batch_id"]}
+
+    publish_batch_metrics(metrics_dir, monitor_name, report, latency_limit=latency_limit)
     return summary
 
 

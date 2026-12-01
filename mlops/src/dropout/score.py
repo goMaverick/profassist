@@ -10,6 +10,7 @@ import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import mlflow
@@ -164,13 +165,16 @@ def score_file(
         expected_target_version=str(config["target"]["version"]),
         expected_feature_schema_version=str(config["feature_schema"]["version"]),
     )
+    scoring_started = perf_counter()
     result = score_frame(
         snapshots, model, bundle, str(model_version), include_explanations=include_explanations
     )
+    scoring_seconds = perf_counter() - scoring_started
     destination = write_csv_atomically(result, output_path)
     return {
         "status": "scored",
         "rows": int(len(result)),
+        "scoring_seconds": scoring_seconds,
         "model_name": config["model_name"],
         "model_version": str(model_version),
         "batch_id": str(result["batch_id"].iloc[0]),
