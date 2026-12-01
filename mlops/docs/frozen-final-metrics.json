@@ -1,0 +1,110 @@
+{
+  "average_precision": 0.46559904950591974,
+  "brier_score": 0.14103418559244474,
+  "cohorts": [
+    "2025_S2"
+  ],
+  "config_sha256": "b71fb714b1657910e64ba155aa57563f400cde3551822538466e760edbf69f9b",
+  "confusion_matrix": [
+    [
+      228,
+      248
+    ],
+    [
+      21,
+      103
+    ]
+  ],
+  "evaluated_at_utc": "2026-11-20T17:15:24.292378+00:00",
+  "evaluation_split": "final_test",
+  "f1": 0.4336842105263158,
+  "feature_schema_version": "1.0",
+  "frozen_deployment_bundle_sha256": "4848ca1f074817412c460c5e3f14085b5f5bf21bea263623e831c3964608dbec",
+  "interpretation": "simulated held-out results; not evidence of real-world student risk or performance",
+  "mlflow_experiment": "student-dropout-final-evaluation",
+  "mlflow_run_id": "3ced7e20746441c6be1630f8417414dd",
+  "model_version": "1",
+  "positive_support": 124,
+  "precision": 0.2934472934472934,
+  "prevalence": 0.20666666666666667,
+  "recall": 0.8306451612903226,
+  "reliability_bins": [
+    {
+      "bin_lower": 0.0,
+      "bin_upper": 0.1,
+      "count": 151,
+      "mean_probability": 0.06891933835378289,
+      "observed_rate": 0.06622516556291391
+    },
+    {
+      "bin_lower": 0.1,
+      "bin_upper": 0.2,
+      "count": 180,
+      "mean_probability": 0.14744806586091702,
+      "observed_rate": 0.16111111111111112
+    },
+    {
+      "bin_lower": 0.2,
+      "bin_upper": 0.30000000000000004,
+      "count": 120,
+      "mean_probability": 0.2372088747758231,
+      "observed_rate": 0.21666666666666667
+    },
+    {
+      "bin_lower": 0.30000000000000004,
+      "bin_upper": 0.4,
+      "count": 63,
+      "mean_probability": 0.34187526263334245,
+      "observed_rate": 0.23809523809523808
+    },
+    {
+      "bin_lower": 0.4,
+      "bin_upper": 0.5,
+      "count": 29,
+      "mean_probability": 0.44556663672985763,
+      "observed_rate": 0.3103448275862069
+    },
+    {
+      "bin_lower": 0.5,
+      "bin_upper": 0.6000000000000001,
+      "count": 21,
+      "mean_probability": 0.5503298317924401,
+      "observed_rate": 0.42857142857142855
+    },
+    {
+      "bin_lower": 0.6000000000000001,
+      "bin_upper": 0.7000000000000001,
+      "count": 11,
+      "mean_probability": 0.6539025858443284,
+      "observed_rate": 0.5454545454545454
+    },
+    {
+      "bin_lower": 0.7000000000000001,
+      "bin_upper": 0.8,
+      "count": 8,
+      "mean_probability": 0.761017300062844,
+      "observed_rate": 0.75
+    },
+    {
+      "bin_lower": 0.8,
+      "bin_upper": 0.9,
+      "count": 10,
+      "mean_probability": 0.8455164802638633,
+      "observed_rate": 1.0
+    },
+    {
+      "bin_lower": 0.9,
+      "bin_upper": 1.0,
+      "count": 7,
+      "mean_probability": 0.9518783417904005,
+      "observed_rate": 0.5714285714285714
+    }
+  ],
+  "roc_auc": 0.7341928706966658,
+  "support": 600,
+  "synthetic": true,
+  "target_version": "withdrawal-after-day-35-by-course-end-v1",
+  "threshold": 0.15,
+  "train_prevalence_brier_score": 0.1654895833333333,
+  "training_manifest_sha256": "5976aab5e3e240793d24af12826fc75286507bab954194f8e9693ea052dc767c"
+}

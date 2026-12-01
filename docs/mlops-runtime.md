@@ -1,6 +1,6 @@
 # Private model worker runtime
 
-`make demo` starts the local dashboard with the MLflow, Prefect, and Metaflow services. Set `PROFASSIST_MLOPS_SOURCE` and `PROFASSIST_MINILM_MODEL_DIR` as described below when the companion checkout or encoder lives outside the default location. The Metaflow viewer reads task metadata from the worker's private output volume and is published on loopback at `http://localhost:58324`. Models links to Prefect as soon as the job has a flow run ID.
+`make demo` builds the private worker from [`mlops/`](../mlops/README.md) in this repository and starts the app with MLflow, Prefect, and Metaflow. The Metaflow viewer reads task metadata from the worker volume at `http://localhost:58324`. Models links to Prefect when a flow run ID is available.
 
 ProfAssist calls the model worker over the Compose-only `backend` network. The
 worker listens on port 8081 inside that network; it has no published host port.
@@ -30,39 +30,9 @@ configured.
 
 ## Build and run
 
-The worker image must be built from the same source revision as the upstream
-`student-dropout-mlops` integration checkout, with both model runtime dependency
-sets installed. The Compose shim is built on top of that private local image;
-it does not fetch or publish an image. Set these values in the shell or a local
-`.env` file used by Compose:
+From the repository root, run `python3 scripts/prepare_mlops.py` to build the private worker. Setup uses the pinned Python dependencies in `mlops/` and downloads MiniLM on the first run. It compares all files with the checked-in SHA-256 manifest and verifies an offline CPU embedding before mounting the snapshot read-only. The default local model path is `mlops/models/minilm`. Set `PROFASSIST_MINILM_MODEL_DIR` to reuse a verified snapshot at another path.
 
-```dotenv
-PROFASSIST_WORKER_BASE_IMAGE=profassist_mlops_worker_base:integration
-PROFASSIST_MLOPS_SOURCE=/absolute/path/to/student-dropout-mlops
-PROFASSIST_MINILM_MODEL_DIR=/absolute/path/to/student-dropout-mlops/models/minilm
-PROFASSIST_WORKER_TOKEN=replace-with-a-random-local-secret
-PROFASSIST_WORKER_TIMEOUT_SECONDS=300
-PLAGIARISM_WORKER_URL=http://profassist-worker:8081
-PASSAGE_REUSE_MODEL_NAME=passage-reuse
-PASSAGE_REUSE_MODEL_VERSION=1
-```
-
-Build the upstream combined worker image and the small HTTP shim, then start
-the stack:
-
-```sh
-docker compose --profile mlops build profassist-worker-base profassist-worker
-docker compose --profile mlops up -d
-```
-
-`profassist-worker-base` builds `Dockerfile.worker` directly from the configured
-separate `student-dropout-mlops` checkout. Use its `integration/profassist-workers`
-branch and verify the source revision before building. The image includes the
-`src/profassist_worker`, `src/dropout`, and `src/plagiarism` packages and MLflow
-3.18.0. Compose mounts the staged MiniLM model read-only at
-`/app/models/minilm`. Keep the image in the private deployment registry or
-local image store. Do not use a public registry for student data or model
-artifacts.
+Set `PROFASSIST_WORKER_TOKEN` to a private per-deployment token. To score plagiarism with a trained release, configure its concrete registered name and version through `PASSAGE_REUSE_MODEL_NAME` and `PASSAGE_REUSE_MODEL_VERSION`, or select an approved assignment release. Keep registry data and trained artifacts in private storage.
 
 The local example MLflow server is also pinned to 3.18.0 and uses the dedicated
 `mlflow` PostgreSQL database plus the `profassist/mlflow` MinIO artifact root.
@@ -73,11 +43,13 @@ private.
 
 ## Runtime checks
 
-Run the fake CLI smoke test without downloading models or starting Docker:
+Run `make mlops-smoke` to build the Linux worker and submit a synthetic reviewed-dataset snapshot through its real private HTTP server. The check requires Docker and first-run access to the dependency and encoder downloads. It uses no application credentials.
+
+For the transport-only check with a fake CLI:
 
 ```sh
 python3 private-worker/smoke_test.py
-docker compose config --quiet
+docker compose --profile mlops config --quiet
 ```
 
 For an actual scoring rehearsal, use only the verified seed release and

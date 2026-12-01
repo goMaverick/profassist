@@ -76,6 +76,15 @@ uv run dvc pull
 
 The same-disk local remote demonstrates restore mechanics; it is not an off-device backup. Keep the original dataset in place during recovery demonstrations. The verified recovery check pulled the DVC pointer into a disposable checkout and matched `data/raw/lms_snapshots.csv` to SHA-256 `f4c3ccfc84626b6bbbaa9a10c7d617a5f67ce1246c768d865d5cd34e3583995d`.
 
+The `course-withdrawal-assessment` GitHub Actions artifact includes `dvc-store/` with the six fictional dataset files stored by their DVC hashes. To recover them, extract that artifact outside this repository, then run these commands from a fresh `mlops/` checkout with no existing `data/` directory.
+
+```sh
+uv run --locked dvc remote add --local assessment /absolute/path/to/course-withdrawal-assessment/dvc-store
+uv run --locked dvc pull -r assessment data.dvc
+uv run --locked python scripts/verify_synthetic_data.py
+```
+
+
 ## Verified CLI/API checks
 
 - `dvc --version` reported 3.67.1.

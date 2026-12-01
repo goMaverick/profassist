@@ -1,12 +1,18 @@
-name: CI
+name: MLOps CI
 
 on:
   push:
+    paths: [mlops/**, .github/workflows/mlops-ci.yml]
   pull_request:
+    paths: [mlops/**, .github/workflows/mlops-ci.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: mlops
 
 jobs:
   checks-and-arm64-image:
@@ -35,23 +41,17 @@ jobs:
       - name: Run automated checks
         run: python -m pytest -q
 
-      - name: Prepare isolated smoke-test configuration
+      - name: Verify the synthetic release lifecycle and monitoring stack
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
+          python scripts/build_assessment_evidence.py --output outputs/assessment-evidence
+          python scripts/verify_monitoring.py --evidence outputs/assessment-evidence
 
-          config = yaml.safe_load(Path("config/model.yaml").read_text(encoding="utf-8"))
-          config["model_name"] = "student-dropout-ci"
-          Path("/tmp/ci-model.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
-          PY
-
-      - name: Run offline training-flow smoke test
-        run: >-
-          python flows/train_flow.py run
-          --data-dir data
-          --config-path /tmp/ci-model.yaml
-          --tracking-uri sqlite:////tmp/student-dropout-ci.db
+      - name: Upload assessment evidence and portable DVC store
+        uses: actions/upload-artifact@v4
+        with:
+          name: course-withdrawal-assessment
+          path: mlops/outputs/assessment-evidence/
+          if-no-files-found: error
 
       - name: Set up QEMU for the pinned ARM64 image
         uses: docker/setup-qemu-action@v4
@@ -71,8 +71,8 @@ jobs:
       - name: Build ARM64 container image
         uses: docker/build-push-action@v7
         with:
-          context: .
-          file: ./Dockerfile
+          context: ./mlops
+          file: ./mlops/Dockerfile
           platforms: linux/arm64
           push: false
           load: true
@@ -113,21 +113,21 @@ jobs:
         env:
           MLFLOW_DISABLE_AGENT_HINT: "1"
           METAFLOW_USER: github-actions
-          METAFLOW_DATASTORE_SYSROOT_LOCAL: ${{ github.workspace }}/artifacts/plagiarism/metaflow
-          METAFLOW_CARD_LOCALROOT: ${{ github.workspace }}/artifacts/plagiarism/mf.cards
-          PYTHONPATH: ${{ github.workspace }}/src
+          METAFLOW_DATASTORE_SYSROOT_LOCAL: ${{ github.workspace }}/mlops/artifacts/plagiarism/metaflow
+          METAFLOW_CARD_LOCALROOT: ${{ github.workspace }}/mlops/artifacts/plagiarism/mf.cards
+          PYTHONPATH: ${{ github.workspace }}/mlops/src
         run: |
           mkdir -p reports/plagiarism artifacts/plagiarism
           uv run --directory plagiarism-runtime python -m pytest -q \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_core.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_data.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_score.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_workflow_contract.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_workflow_eval.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_platform_corpus.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_platform_scoring.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_platform_training.py" \
-            "$GITHUB_WORKSPACE/tests/test_plagiarism_platform_worker.py"
-          uv run --directory plagiarism-runtime python "$GITHUB_WORKSPACE/scripts/plagiarism_fixture_workflow.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_core.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_data.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_score.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_workflow_contract.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_workflow_eval.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_platform_corpus.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_platform_scoring.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_platform_training.py" \
+            "$GITHUB_WORKSPACE/mlops/tests/test_plagiarism_platform_worker.py"
+          uv run --directory plagiarism-runtime python "$GITHUB_WORKSPACE/mlops/scripts/plagiarism_fixture_workflow.py" \
             --tracking-uri sqlite:////tmp/plagiarism-fixture-ci.db \
             --output-dir /tmp/plagiarism-fixture-ci

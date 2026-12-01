@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - demo/professor/**
+      - mlops/demo/professor/**
       - .github/workflows/professor-demo.yml
   workflow_dispatch:
 
@@ -28,6 +28,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: demo/professor
+          path: mlops/demo/professor
       - id: deployment
         uses: actions/deploy-pages@v4

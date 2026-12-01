@@ -35,9 +35,10 @@ else
 fi
 
 echo "> Building app, prefect-runner, frontend..."
-docker compose build app prefect-runner frontend
+python3 scripts/prepare_mlops.py
+docker compose --profile mlops build app prefect-runner frontend
 echo "> Starting the stack..."
-docker compose up -d --force-recreate
+docker compose --profile mlops up -d --force-recreate
 
 echo "> Waiting for the API (up to 3 minutes)..."
 i=0

@@ -28,6 +28,10 @@ The demo does not promote the candidate or evaluate the held-out final cohort. I
 
 Settings are read from `.env.example` automatically. You can add a plain `.env` file to override `DEMO_MLFLOW_PORT`, `DOCKER_PLATFORM`, `RUNTIME_UID`, `RUNTIME_GID`, or `METAFLOW_USER`; the runner does not execute shell expressions. Application services run as your non-root host UID/GID by default. See [the integration guide](docs/INTEGRATION.md) for cleanup, manual service commands, provenance labels, and the Local Card Viewer at [http://localhost:8324](http://localhost:8324). For a plain-English walkthrough, read [SIMPLE_EXPLANATION.md](docs/SIMPLE_EXPLANATION.md).
 
+## Assessment evidence
+
+Run `make mlops-evidence` from the ProfAssist root. This trains two fictional candidates in an isolated MLflow registry, promotes and rolls back a release, verifies restored predictions, and checks the Prometheus alerts and Grafana dashboard. The report bundle is written under `mlops/outputs/assessment-<timestamp>/`. MLOps CI uploads its own run as an artifact. Both bundles include a portable DVC store and a copy of the historical frozen evaluation.
+
 ## Model workflow
 
 The Metaflow flow validates the complete export, trains one fixed-seed logistic-regression pipeline on cohorts 2023_S1 through 2024_S2, chooses its threshold on 2025_S1, and records a release gate. Current candidate configuration 1.1 requires at least 0.80 recall on the validation cohort; the other gates are unchanged. The original configuration 1.0 is preserved byte-for-byte in `config/model-v1.yaml` for the historical frozen model. The final cohort, 2025_S2, has already been assessed once and is excluded from new candidate runs and `make demo`. Training does not promote candidates automatically. Use an explicit promotion command only after reviewing a passing gate report.

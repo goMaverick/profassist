@@ -1,0 +1,42 @@
+services:
+  batch-metrics:
+    image: prom/node-exporter:v1.9.1
+    command: [--collector.disable-defaults, --collector.textfile, --collector.textfile.directory=/metrics]
+    volumes:
+      - ${DROPOUT_METRICS_DIR:-./outputs/monitoring/metrics}:/metrics:ro
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus]
+    ports:
+      - "127.0.0.1:${DROPOUT_PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    command: [--config.file=/etc/alertmanager/alertmanager.yml, --storage.path=/alertmanager]
+    ports:
+      - "127.0.0.1:${DROPOUT_ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ${DROPOUT_ALERTMANAGER_CONFIG:-./monitoring/alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+
+  grafana:
+    image: grafana/grafana:12.3.1
+    ports:
+      - "127.0.0.1:${DROPOUT_GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_ADMIN_PASSWORD: ${DROPOUT_GRAFANA_PASSWORD:-admin}
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:

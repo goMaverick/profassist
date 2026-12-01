@@ -10,6 +10,7 @@ import sys
 import tempfile
 from datetime import timedelta
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import mlflow
@@ -403,7 +404,9 @@ def monitor_frame(
     if str(model_version) != str(bundle.get("model_version")):
         raise ValueError("monitor model version does not match the verified bundle")
     features = make_features(snapshots, validate=False)
+    scoring_started = perf_counter()
     predictions = score_frame(snapshots, model, bundle, str(model_version), batch_id=batch_id)
+    scoring_seconds = perf_counter() - scoring_started
     min_rows = int(minimum_rows if minimum_rows is not None else profile.get("minimum_batch_rows", DEFAULT_MINIMUM_ROWS))
     alert_threshold = float(psi_alert_threshold if psi_alert_threshold is not None else profile.get("psi_alert_threshold", DEFAULT_PSI_ALERT))
     if min_rows < 1 or not np.isfinite(alert_threshold) or alert_threshold < 0:
@@ -464,6 +467,7 @@ def monitor_frame(
         "row_count": len(snapshots),
         "valid_row_count": len(snapshots),
         "rejected_row_count": 0,
+        "scoring_seconds": scoring_seconds,
         "drift_status": drift_status,
         "drift_alert": alert,
         "psi_alert_threshold": alert_threshold,

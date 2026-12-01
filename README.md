@@ -31,9 +31,17 @@ make demo                     # Windows: powershell -ExecutionPolicy Bypass -Fil
 # open http://localhost:3000/register - the first user becomes the app admin
 ```
 
-Docker Desktop (or Docker Engine + Compose v2) and a Google AI Studio key are the only prerequisites. The stack builds, runs `alembic upgrade head`, and waits for `/api/v1/health`; the first start is slow. `docker compose up -d --build` is equivalent to `make demo`. Register before sharing the URL: the first account is promoted to app-admin.
+The full app requires Docker with Compose v2, ARM64 container support, Python 3, and a Google AI Studio key. The first run builds the private worker from this repository, downloads and verifies MiniLM, starts the services, applies migrations, and checks the API. Register before sharing the URL. The first account becomes an app admin.
 
 Stop the stack with `make demo-down`; tail logs with `make demo-logs`.
+
+The training and inference code is under [`mlops/`](mlops/README.md). These commands use fictional data and require no Gemini key.
+
+- `make -C mlops demo` trains, validates, registers, and scores with Docker and MLflow.
+- `make mlops-smoke` builds the private worker and exercises its HTTP interface.
+- `make mlops-evidence` verifies promotion, rollback, DVC recovery, and alerting. Install `uv` for the MLOps commands.
+- `make mlops-monitoring` starts the local [Prometheus and Grafana stack](mlops/docs/MONITORING.md).
+
 
 ## Screens
 

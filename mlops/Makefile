@@ -1,7 +1,19 @@
-.PHONY: demo plagiarism-runtime-lock plagiarism-runtime-image plagiarism-encoder-stage plagiarism-encoder-smoke
+.PHONY: demo evidence monitoring plagiarism-runtime-lock plagiarism-runtime-image plagiarism-encoder-stage plagiarism-encoder-smoke
 
 demo:
-	uv run python scripts/run_demo.py
+	uv run --locked python scripts/run_demo.py
+
+EVIDENCE_DIR ?= outputs/assessment-$$(date -u +%Y%m%dT%H%M%SZ)
+
+evidence:
+	evidence_dir="$(EVIDENCE_DIR)" && \
+	  uv run --locked python scripts/build_assessment_evidence.py --output "$$evidence_dir" && \
+	  uv run --locked python scripts/verify_monitoring.py --evidence "$$evidence_dir" && \
+	  printf 'Evidence saved to %s\n' "$$evidence_dir"
+
+monitoring:
+	mkdir -p outputs/monitoring/metrics
+	docker compose -f compose.monitoring.yaml up -d
 
 # Resolve only the isolated plagiarism target; never rewrite the dropout lock.
 plagiarism-runtime-lock:

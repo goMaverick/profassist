@@ -1,6 +1,6 @@
 # Machine learning in ProfAssist
 
-ProfAssist exposes two models from one upstream project and nothing else:
+ProfAssist exposes two models:
 
 | Name | Kind | Status | Runtime |
 | --- | --- | --- | --- |
@@ -17,28 +17,18 @@ the worker is configured. The gateway never fabricates a score, a version, or a 
 
 ## Provenance
 
-- Upstream: <https://github.com/maxser0v/student-dropout-mlops>
-- Snapshot: commit history on `main` as of 2026-11-22. No upstream commit SHA is pinned
-  in this repository; `NOTICE.md` records the date only. Do not claim a SHA that was
-  never captured.
-- The upstream project ships **no LICENSE file**. The `upstream/` directory is a
-  substantial port of upstream code: the validation, training, feature, score, registry,
-  monitor, model_io, lineage, and gates modules, plus copied documentation. It is not
-  merely feature names or the pipeline shape.
-- The port is included for contract/demo purposes only. Redistribution or production use
-  requires written permission from the upstream author. Do not describe it as
-  "contract-only" or claim a license the upstream project never granted.
-- Do not copy further upstream training code, notebooks, or data into this repository.
+- The training and worker code in [`mlops/`](../mlops/README.md) was imported from [Student Dropout MLOps](https://github.com/maxser0v/student-dropout-mlops) at commit `abcbeb8e6a31fb7b9af9133c919e8c1dbf5c454c`. The import retains its Git history.
+- The legacy in-process adapter in `backend/app/profassist/ml/dropout/upstream/` uses an earlier snapshot taken on 2026-11-22. Its original commit was unrecorded.
+- The MLOps source had no license file at import. Obtain the upstream author's permission for redistribution or production use where required.
 
 ## Data and artifact gaps
 
-- The upstream training CSVs are not in Git, and the upstream DVC remote is empty. There
-  are no real student records in this repository.
+- The fictional course-withdrawal dataset is generated deterministically and verified against DVC. The assessment artifact includes a portable DVC store. Real student exports belong in private storage.
 - `app/profassist/ml/dropout/artifacts/model.joblib` is a logistic-regression pipeline fit
   by `train_synthetic.py` on a seeded 480-row synthetic Moodle-shaped bundle. It is a
   demo artifact, not a real student model. `artifacts/metrics.json` marks it
   `"synthetic": true`.
-- The plagiarism runtime has **no artifacts in Git**. It is an external worker contract.
+- The plagiarism runtime builds from `mlops/`. Trained registry artifacts and encoder weights are provisioned outside Git.
 - The dropout bundle owns its decision threshold. The shipped demo bundle stores
   `0.1`; the adapter defaults to `0.15` only when a bundle has no threshold. The
   upstream published model card describes `0.15`, so treat no value as interchangeable

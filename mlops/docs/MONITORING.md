@@ -54,9 +54,29 @@ Missing and `unknown` outcomes, plus completed/failed outcomes observed before c
 
 The clean profile-reference comparison used 2,400 unlabeled TRAIN snapshots and had PSI 0.0 for all three monitored features. The 600-row unlabeled drift fixture alerted on the engagement features; its PSI values were 11.7648 for active days, 10.6508 for interactions, and 11.1593 for days since last activity. Both reports returned `data_not_ready` because no outcomes were attached. These values only show that the pipeline detects the prepared distribution shift; the fixture has no changed outcomes and says nothing about performance degradation.
 
-## Automated checks
+## Prometheus and Grafana
 
-GitHub Actions generates the deterministic fictional dataset directly because the DVC remote is local-only. It runs the locked test suite and an isolated SQLite-backed Metaflow training smoke run; it does not need the local DVC store, a shared MLflow service, a registry alias, or final-test metrics. The smoke run uses a temporary model name and database. The image build targets the repository's pinned `linux/arm64` base through QEMU and Buildx on the standard amd64 GitHub runner. No image is pushed. A successful GitHub-hosted workflow remains unverified until the repository is connected and Actions runs.
+From the repository root, run `make mlops-monitoring`. Open Grafana at [localhost:3001](http://127.0.0.1:3001) and select **Course withdrawal**. The local Grafana login is `admin` with the password set through `DROPOUT_GRAFANA_PASSWORD`, which defaults to `admin`. Prometheus is on [localhost:9090](http://127.0.0.1:9090) and Alertmanager is on [localhost:9093](http://127.0.0.1:9093).
+
+After creating the reference profile, run this command from `mlops/` for each incoming snapshot batch. Use the concrete release version and its tracking URL. A scheduler such as cron can run the same command after each batch arrives.
+
+```sh
+PYTHONPATH=src uv run --locked python -m dropout.operational_monitor \
+  --input /path/to/snapshots.csv \
+  --model-version 1 \
+  --tracking-uri http://127.0.0.1:5000 \
+  --report reports/monitoring/latest.json
+```
+
+The exporter reads aggregate gauges for the latest batch per `--monitor-name`. Prometheus alerts on a failed job, scoring time above `--latency-limit` (one second by default), or a flagged drift report. When `--outcomes` is supplied and the report has at least 30 mature positive labels, recall below 70% also alerts. Scoring time covers batch validation, feature preparation, and model inference within the scorer. Set the latency limit for the batch sizes and machine used in deployment.
+
+Alertmanager receives firing alerts by default and shows them locally. To deliver alerts to an external channel, set `DROPOUT_ALERTMANAGER_CONFIG` to your own Alertmanager configuration with a receiver. It is mounted read-only. Keep receiver secrets out of Git.
+
+Run `make mlops-evidence` from the repository root to verify four firing alerts and one healthy batch against the actual stack. The slow scenario sets its latency limit to zero, and the low-recall scenario uses deliberately invented outcomes. CI uploads the reports, alert verification, and portable DVC store as `course-withdrawal-assessment`. To view the same simulated alerts in a persistent local dashboard, point the stack at the generated metrics directory.
+
+```sh
+DROPOUT_METRICS_DIR="/absolute/path/to/assessment-output/metrics" make mlops-monitoring
+```
 
 ## Viewing runs and cards locally
 

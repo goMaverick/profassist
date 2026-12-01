@@ -422,8 +422,9 @@ services:
 
   profassist-worker-base:
     profiles: [mlops]
+    platform: linux/arm64
     build:
-      context: ${PROFASSIST_MLOPS_SOURCE:-../student-dropout-mlops}
+      context: ./mlops
       dockerfile: Dockerfile.worker
     image: profassist_mlops_worker_base:integration
     entrypoint: ["python", "-c"]
@@ -432,9 +433,10 @@ services:
 
   profassist-worker:
     profiles: [mlops]
+    platform: linux/arm64
     build:
-      context: .
-      dockerfile: private-worker/Dockerfile
+      context: ./private-worker
+      dockerfile: Dockerfile
       args:
         PROFASSIST_WORKER_BASE_IMAGE: ${PROFASSIST_WORKER_BASE_IMAGE:-profassist_mlops_worker_base:integration}
     image: profassist_worker:integration
@@ -450,7 +452,7 @@ services:
     volumes:
       - profassist_worker_data:/var/lib/profassist-worker
       - type: bind
-        source: ${PROFASSIST_MINILM_MODEL_DIR:-../student-dropout-mlops/models/minilm}
+        source: ${PROFASSIST_MINILM_MODEL_DIR:-./mlops/models/minilm}
         target: /app/models/minilm
         read_only: true
     networks:

@@ -34,4 +34,4 @@ All these routes are admin-only and tenant-scoped. Imports are size-limited and 
 
 ## Synthetic rehearsal
 
-The separate upstream `student-dropout-mlops` checkout provides deterministic snapshot/outcome/manifest fixtures and tiny copied/independent plagiarism fixtures via `scripts/generate_worker_fixtures.py`. Dropout fixture manifests retain `synthetic: true` and use a fixture-only registry; they cannot pass this production importer or be approved as a live model. Fixture checks exercise the data and worker contracts only. They do not establish predictive accuracy or validate a live Moodle server export.
+The [`mlops/` directory](../mlops/README.md) provides deterministic snapshot/outcome/manifest fixtures and tiny copied/independent plagiarism fixtures via `mlops/scripts/generate_worker_fixtures.py`. Dropout fixture manifests retain `synthetic: true` and use a fixture-only registry; they cannot pass this production importer or be approved as a live model. Fixture checks exercise the data and worker contracts only. They do not establish predictive accuracy or validate a live Moodle server export.

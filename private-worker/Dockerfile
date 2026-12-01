@@ -12,7 +12,7 @@ RUN useradd --uid 10002 --create-home --shell /usr/sbin/nologin worker && \
     mkdir -p /opt/profassist-worker /var/lib/profassist-worker && \
     chown -R worker:worker /opt/profassist-worker /var/lib/profassist-worker
 
-COPY --chown=worker:worker private-worker/server.py /opt/profassist-worker/server.py
+COPY --chown=worker:worker server.py /opt/profassist-worker/server.py
 USER worker
 EXPOSE 8081
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 \
