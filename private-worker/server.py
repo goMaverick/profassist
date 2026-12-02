@@ -42,6 +42,8 @@ TOKEN = os.environ.get("PROFASSIST_WORKER_TOKEN", "")
 TIMEOUT = max(1, int(os.environ.get("PROFASSIST_WORKER_TIMEOUT_SECONDS", "300")))
 TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://mlflow:5000").rstrip("/")
 ENCODER_DIR = "/app/models/minilm"
+DROPOUT_METRICS_DIR = os.environ.get("DROPOUT_WORKER_METRICS_DIR")
+DROPOUT_LATENCY_LIMIT = os.environ.get("DROPOUT_SCORING_LATENCY_SECONDS", "1")
 _job_locks: dict[str, threading.Lock] = {}
 _locks_guard = threading.Lock()
 
@@ -146,12 +148,29 @@ class Handler(BaseHTTPRequestHandler):
             except FileExistsError:
                 self._respond(409, {"error": "job_id_conflict"})
             except subprocess.TimeoutExpired:
+                self._record_dropout_metrics(operation, None)
                 self._respond(504, {"error": "worker_timeout"})
             except Exception:
                 # Do not return paths, input values, credentials, or CLI stderr.
+                self._record_dropout_metrics(operation, None)
                 self._respond(502, {"error": "worker_failed"})
             else:
                 self._respond(200, result)
+
+    def _record_dropout_metrics(self, operation: str, result: dict[str, Any] | None) -> None:
+        if not DROPOUT_METRICS_DIR or operation not in {"dropout-score", "dropout-monitor"}:
+            return
+
+        from dropout.operational_monitor import publish_batch_metrics
+
+        try:
+            report = result["result"]["summary"] if result is not None else None
+            publish_batch_metrics(
+                Path(DROPOUT_METRICS_DIR), f"profassist-{operation}", report,
+                latency_limit=float(DROPOUT_LATENCY_LIMIT),
+            )
+        except (OSError, ValueError, KeyError):
+            self.log_message("could not write aggregate dropout metrics")
 
     def _execute(
         self, operation: str, envelope: dict[str, Any], context: dict[str, Any], job_id: str
@@ -215,6 +234,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             shutil.rmtree(attempt_dir)
             raise
+        self._record_dropout_metrics(operation, result)
         return result
 
 

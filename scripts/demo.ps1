@@ -32,11 +32,13 @@ try {
     }
 
     Write-Host "> Building app, prefect-runner, frontend..."
-    docker compose build app prefect-runner frontend
+    python scripts/prepare_mlops.py
+    if ($LASTEXITCODE -ne 0) { throw "ML worker setup failed" }
+    docker compose --profile mlops build app prefect-runner frontend
     if ($LASTEXITCODE -ne 0) { throw "docker compose build failed" }
 
     Write-Host "> Starting the stack..."
-    docker compose up -d --force-recreate
+    docker compose --profile mlops up -d --force-recreate
     if ($LASTEXITCODE -ne 0) { throw "docker compose up failed" }
 
     function Test-Api {

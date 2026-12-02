@@ -1,0 +1,19 @@
+groups:
+  - name: course-withdrawal
+    rules:
+      - alert: DropoutBatchFailed
+        expr: dropout_batch_failed == 1
+        annotations:
+          summary: "Course-withdrawal batch failed"
+      - alert: DropoutScoringSlow
+        expr: dropout_scoring_seconds > dropout_scoring_limit_seconds
+        annotations:
+          summary: "Course-withdrawal scoring exceeded its latency limit"
+      - alert: DropoutFeatureDrift
+        expr: dropout_feature_drift == 1
+        annotations:
+          summary: "Course-withdrawal batch flagged feature drift"
+      - alert: DropoutRecallLow
+        expr: dropout_recall < 0.70
+        annotations:
+          summary: "Course-withdrawal recall fell below 70%"

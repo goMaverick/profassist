@@ -422,8 +422,9 @@ services:
 
   profassist-worker-base:
     profiles: [mlops]
+    platform: linux/arm64
     build:
-      context: ${PROFASSIST_MLOPS_SOURCE:-../student-dropout-mlops}
+      context: ./mlops
       dockerfile: Dockerfile.worker
     image: profassist_mlops_worker_base:integration
     entrypoint: ["python", "-c"]
@@ -432,9 +433,10 @@ services:
 
   profassist-worker:
     profiles: [mlops]
+    platform: linux/arm64
     build:
-      context: .
-      dockerfile: private-worker/Dockerfile
+      context: ./private-worker
+      dockerfile: Dockerfile
       args:
         PROFASSIST_WORKER_BASE_IMAGE: ${PROFASSIST_WORKER_BASE_IMAGE:-profassist_mlops_worker_base:integration}
     image: profassist_worker:integration
@@ -443,14 +445,16 @@ services:
       - PROFASSIST_WORKER_TOKEN=${PROFASSIST_WORKER_TOKEN:-local-private-worker-token}
       - PROFASSIST_WORKER_TIMEOUT_SECONDS=${PROFASSIST_WORKER_TIMEOUT_SECONDS:-300}
       - PROFASSIST_WORKER_STORE=/var/lib/profassist-worker
+      - DROPOUT_SCORING_LATENCY_SECONDS=${DROPOUT_SCORING_LATENCY_SECONDS:-1}
       - MLFLOW_TRACKING_URI=http://mlflow:5000
       - MLFLOW_S3_ENDPOINT_URL=http://minio:9000
       - AWS_ACCESS_KEY_ID=profassist
       - AWS_SECRET_ACCESS_KEY=profassist-secret
     volumes:
       - profassist_worker_data:/var/lib/profassist-worker
+      - profassist_batch_metrics:/var/lib/profassist-monitoring
       - type: bind
-        source: ${PROFASSIST_MINILM_MODEL_DIR:-../student-dropout-mlops/models/minilm}
+        source: ${PROFASSIST_MINILM_MODEL_DIR:-./mlops/models/minilm}
         target: /app/models/minilm
         read_only: true
     networks:
@@ -539,3 +543,6 @@ volumes:
   langfuse_postgres_data:
   langfuse_clickhouse_data:
   profassist_worker_data:
+  profassist_batch_metrics:
+    external: true
+    name: ${DROPOUT_WORKER_METRICS_VOLUME:-profassist_dropout_metrics}

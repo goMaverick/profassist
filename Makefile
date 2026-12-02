@@ -1,4 +1,4 @@
-.PHONY: install format lint test run clean help db-init dev dev-down dev-logs dev-rebuild dev-frontend docker-clean stage stage-down prod prod-down upgrade upgrade-dry-run upgrade-new-features upgrade-finalize local-llm demo demo-down demo-logs demo-ps
+.PHONY: install format lint test run clean help db-init dev dev-down dev-logs dev-rebuild dev-frontend docker-clean stage stage-down prod prod-down upgrade upgrade-dry-run upgrade-new-features upgrade-finalize local-llm demo demo-down demo-logs demo-ps mlops-smoke mlops-evidence mlops-monitoring
 
 # Optional local model. Does not change committed defaults.
 # With no cloud key and no Ollama, drafting stops with an explicit error.
@@ -116,8 +116,8 @@ demo:
 		exit 1; \
 	fi
 	@echo "▶ Building app, prefect-runner, frontend…"
-	docker compose --profile mlops build profassist-worker-base
-	docker compose --profile mlops build app prefect-runner frontend profassist-worker
+	python3 scripts/prepare_mlops.py
+	docker compose --profile mlops build app prefect-runner frontend
 	@echo "▶ Starting the stack…"
 	docker compose --profile mlops up -d --force-recreate
 	@echo "▶ Waiting for the API (up to 3 minutes)…"
@@ -146,6 +146,15 @@ demo:
 	@echo "  http://localhost:3000/admin/integrations/moodle"
 	@echo ""
 	@echo "Logs: 'make demo-logs'   Stop: 'make demo-down'"
+
+mlops-smoke:
+	python3 scripts/prepare_mlops.py --smoke
+
+mlops-evidence:
+	$(MAKE) -C mlops evidence
+
+mlops-monitoring:
+	$(MAKE) -C mlops monitoring
 
 demo-down:
 	docker compose --profile mlops down
