@@ -58,6 +58,8 @@ The clean profile-reference comparison used 2,400 unlabeled TRAIN snapshots and 
 
 From the repository root, run `make mlops-monitoring`. Open Grafana at [localhost:3001](http://127.0.0.1:3001) and select **Course withdrawal**. The local Grafana login is `admin` with the password set through `DROPOUT_GRAFANA_PASSWORD`, which defaults to `admin`. Prometheus is on [localhost:9090](http://127.0.0.1:9090) and Alertmanager is on [localhost:9093](http://127.0.0.1:9093).
 
+The ProfAssist page-load panels show a benchmark snapshot from 20 signed-in, warm-cache Chrome loads per page on the local demo. The bar chart compares median (p50) and p95 for Course Designer, Material Designer, Integrity, and Students at risk. The histogram shows all 80 measurements in 5 ms buckets.
+
 ProfAssist publishes metrics automatically when its private worker handles dropout scoring and monitoring; the dashboard labels them `profassist-dropout-score` and `profassist-dropout-monitor`. Set `DROPOUT_SCORING_LATENCY_SECONDS` in the app environment to adjust their latency alert. The gauges carry no student or tenant identifiers.
 
 After creating the reference profile, run this command from `mlops/` for each incoming snapshot batch. Use the concrete release version and its tracking URL. A scheduler such as cron can run the same command after each batch arrives.

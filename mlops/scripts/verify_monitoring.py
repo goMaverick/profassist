@@ -21,6 +21,19 @@ EXPECTED = {
     ("DropoutFeatureDrift", "drift"),
     ("DropoutRecallLow", "low-recall"),
 }
+EXPECTED_GRAFANA_PANELS = {
+    1: "timeseries",
+    2: "timeseries",
+    3: "timeseries",
+    4: "timeseries",
+    5: "timeseries",
+    10: "stat",
+    11: "stat",
+    12: "stat",
+    13: "stat",
+    14: "barchart",
+    15: "histogram",
+}
 
 
 def get_json(port: int, path: str, *, password: str | None = None):
@@ -66,6 +79,9 @@ def verify(evidence: Path) -> None:
                 received = get_json(alertmanager_port, "/api/v2/alerts")
                 dashboard = get_json(grafana_port, "/api/dashboards/uid/course-withdrawal", password=password)
                 source = get_json(grafana_port, "/api/datasources/uid/course-withdrawal-prometheus", password=password)
+                benchmark_source = get_json(
+                    grafana_port, "/api/datasources/uid/profassist-browser-benchmark", password=password
+                )
             except OSError:
                 time.sleep(2)
                 continue
@@ -78,8 +94,13 @@ def verify(evidence: Path) -> None:
         else:
             raise RuntimeError(f"monitoring checks timed out; firing={sorted(firing)}, received={sorted(delivered)}")
 
-        if len(dashboard["dashboard"]["panels"]) != 5 or source["url"] != "http://prometheus:9090":
-            raise RuntimeError("Grafana did not provision the expected dashboard and datasource")
+        panel_types = {panel["id"]: panel["type"] for panel in dashboard["dashboard"]["panels"]}
+        if (
+            not EXPECTED_GRAFANA_PANELS.items() <= panel_types.items()
+            or source["url"] != "http://prometheus:9090"
+            or benchmark_source["type"] != "grafana-testdata-datasource"
+        ):
+            raise RuntimeError("Grafana did not provision the expected panels and datasources")
         proof = {
             "status": "verified",
             "alerts": [{"name": name, "scenario": scenario} for name, scenario in sorted(EXPECTED)],

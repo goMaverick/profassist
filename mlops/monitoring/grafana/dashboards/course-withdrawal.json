@@ -10,6 +10,486 @@
   "refresh": "5s",
   "panels": [
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "course-withdrawal-prometheus"
+      },
+      "description": "Local browser benchmark snapshot measured 2026-12-05T05:10:25.739Z. 20 authenticated, warm-cache full navigations to /outline in Chrome 158.0.8127.108, timed from navigation start until the main page control or data was visible and initial page data requests finished.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(48.250)",
+          "instant": true,
+          "legendFormat": "p50 (median)",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(49.010)",
+          "instant": true,
+          "legendFormat": "p95",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "ProfAssist · Course Designer",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "course-withdrawal-prometheus"
+      },
+      "description": "Local browser benchmark snapshot measured 2026-12-05T05:10:25.739Z. 20 authenticated, warm-cache full navigations to /studio in Chrome 158.0.8127.108, timed from navigation start until the main page control or data was visible and initial page data requests finished.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(62.850)",
+          "instant": true,
+          "legendFormat": "p50 (median)",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(66.590)",
+          "instant": true,
+          "legendFormat": "p95",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "ProfAssist · Material Designer",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "course-withdrawal-prometheus"
+      },
+      "description": "Local browser benchmark snapshot measured 2026-12-05T05:10:25.739Z. 20 authenticated, warm-cache full navigations to /integrity in Chrome 158.0.8127.108, timed from navigation start until the main page control or data was visible and initial page data requests finished.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "id": 12,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(65.600)",
+          "instant": true,
+          "legendFormat": "p50 (median)",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(67.895)",
+          "instant": true,
+          "legendFormat": "p95",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "ProfAssist · Integrity",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "course-withdrawal-prometheus"
+      },
+      "description": "Local browser benchmark snapshot measured 2026-12-05T05:10:25.739Z. 20 authenticated, warm-cache full navigations to /students in Chrome 158.0.8127.108, timed from navigation start until the main page control or data was visible and initial page data requests finished.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "blue",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(62.600)",
+          "instant": true,
+          "legendFormat": "p50 (median)",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "course-withdrawal-prometheus"
+          },
+          "expr": "vector(65.180)",
+          "instant": true,
+          "legendFormat": "p95",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "ProfAssist · Students at risk",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "profassist-browser-benchmark"
+      },
+      "description": "Median and 95th-percentile time from navigation to visible page content and completion of initial requests. Based on 20 signed-in, warm-cache Chrome loads per page on the local demo.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "axisLabel": "Page-load time",
+            "fillOpacity": 86,
+            "gradientMode": "none",
+            "lineWidth": 1
+          },
+          "decimals": 1,
+          "min": 0,
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Median (p50)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 13,
+        "x": 0,
+        "y": 5
+      },
+      "id": 14,
+      "options": {
+        "barWidth": 0.88,
+        "groupWidth": 0.76,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "xField": "Page",
+        "xTickLabelMaxLength": 26
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "csvContent": "Page,Median (p50),p95\nCourse Designer,48.250,49.010\nMaterial Designer,62.850,66.590\nIntegrity,65.600,67.895\nStudents at risk,62.600,65.180",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "profassist-browser-benchmark"
+          },
+          "refId": "A",
+          "scenarioId": "csv_content"
+        }
+      ],
+      "title": "ProfAssist page-load latency by page",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "profassist-browser-benchmark"
+      },
+      "description": "Stacked counts of measured browser loads in 5 ms buckets. Each color represents the same 20 local benchmark runs used to calculate the corresponding page’s median and p95.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 88,
+            "gradientMode": "none",
+            "lineWidth": 1,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Course Designer"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Material Designer"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Integrity"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Students at risk"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 11,
+        "x": 13,
+        "y": 5
+      },
+      "id": 15,
+      "options": {
+        "bucketOffset": 0,
+        "bucketSize": 5,
+        "combine": false,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "csvContent": "Course Designer,Material Designer,Integrity,Students at risk\n47.700,79.700,67.600,61.600\n33.800,61.100,65.200,64.100\n48.600,63.600,64.500,48.100\n48.000,62.900,65.600,78.100\n48.800,62.900,65.800,64.400\n47.700,65.900,62.600,49.100\n48.900,62.300,65.600,48.300\n33.400,60.800,63.000,48.200\n47.600,62.700,49.500,63.600\n48.800,62.800,65.300,49.500\n44.300,63.200,65.500,49.000\n47.700,62.300,65.900,63.800\n48.500,62.700,73.500,61.100\n49.200,64.000,65.600,64.500\n48.900,62.300,66.100,64.000\n48.600,62.900,65.500,48.600\n47.800,64.200,48.600,63.900\n48.900,63.800,65.700,64.400\n49.000,62.000,66.600,48.700\n47.700,62.800,65.700,64.000",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "profassist-browser-benchmark"
+          },
+          "refId": "A",
+          "scenarioId": "csv_content"
+        }
+      ],
+      "title": "ProfAssist page-load distribution (ms)",
+      "type": "histogram"
+    },
+    {
       "id": 1,
       "type": "timeseries",
       "title": "Batch scoring time",
@@ -19,7 +499,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -52,7 +532,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -80,7 +560,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 24,
         "w": 12,
         "h": 8
       },
@@ -108,7 +588,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 24,
         "w": 12,
         "h": 8
       },
@@ -136,7 +616,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 32,
         "w": 24,
         "h": 8
       },
@@ -150,7 +630,7 @@
         {
           "refId": "A",
           "expr": "ALERTS{alertstate=\"firing\",alertname=~\"Dropout.*\"}",
-          "legendFormat": "{{alertname}} \u00b7 {{monitor}}"
+          "legendFormat": "{{alertname}} · {{monitor}}"
         }
       ]
     }
